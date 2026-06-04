@@ -1,68 +1,94 @@
-import { useSelector, useDispatch } from 'react-redux';
+﻿import { useSelector, useDispatch } from 'react-redux';
+import { NavLink } from 'react-router-dom';
 import { logout } from '../features/auth/authSlice';
+import { Home, ShoppingCart, Sparkles, LogOut } from 'lucide-react';
 
 export default function MainLayout({ children }) {
-  const { user } = useSelector(state => state.auth);
+  const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
 
   return (
-    <div className="flex h-screen bg-gray-50 font-sans" dir="rtl">
-      
-      {/* Sidebar כהה ומקצועי */}
-      <aside className="w-64 bg-slate-900 text-white flex flex-col shadow-2xl">
-        <div className="p-6 border-b border-gray-700 text-center">
-          <h1 className="text-2xl font-bold text-[#36D1F0]">Smart Fridge</h1>
+    <div className="flex min-h-screen bg-slate-100 text-slate-900 font-sans" dir="rtl">
+      <aside className="w-72 min-h-screen bg-slate-950 text-white shadow-2xl">
+        <div className="px-6 py-7 border-b border-slate-800">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-[0.28em] text-slate-400">Smart Kitchen</p>
+              <h1 className="mt-3 text-3xl font-black text-white">Smart Fridge</h1>
+            </div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-sClate-800 text-sky-400">
+              <Sparkles size={22} />
+            </div>
+          </div>
+          <p className="mt-4 text-sm leading-6 text-slate-400">ניהול מלאי, תוקף ורשימת קניות בממשק חכם.</p>
         </div>
-        
-        <nav className="flex-1 p-4 flex flex-col gap-2">
-          {/* שימוש באייקוני טקסט כדי למנוע שגיאות התקנה */}
-          <div className="p-3 rounded-xl bg-slate-800 text-[#52D487] font-bold cursor-pointer">
-            🏠 מסך ראשי
-          </div>
-          <div className="p-3 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer text-gray-300">
-            📦 ניהול מלאי
-          </div>
-          <div className="p-3 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer text-gray-300">
-            🛒 רשימת קניות
-          </div>
-        </nav>
 
-        <div className="p-4 bg-slate-800 border-t border-gray-700">
-          <p className="text-xs text-gray-400">גרסת מערכת 1.0</p>
+        <div className="px-5 py-6 space-y-3">
+          <NavLink
+            to="/inventory"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-2xl px-4 py-3 transition ${
+                isActive ? 'bg-slate-800 text-sky-300 shadow-lg' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+              }`
+            }
+          >
+            <Home size={18} />
+            <span className="font-semibold">ניהול מלאי</span>
+          </NavLink>
+          <NavLink
+            to="/shopping"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-2xl px-4 py-3 transition ${
+                isActive ? 'bg-slate-800 text-sky-300 shadow-lg' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+              }`
+            }
+          >
+            <ShoppingCart size={18} />
+            <span className="font-semibold">רשימת קניות</span>
+          </NavLink>
+        </div>
+
+        <div className="mt-auto px-6 py-6 border-t border-slate-800">
+          <div className="rounded-3xl bg-slate-900/80 p-4">
+            <p className="text-xs uppercase tracking-[0.24em] text-slate-500">מצב מערכת</p>
+            <p className="mt-2 text-sm text-slate-300">גרסה 1.0 • ממשק מודרני</p>
+          </div>
+          <div className="mt-5 rounded-3xl bg-slate-900/90 p-4 text-slate-300">
+            <p className="text-xs uppercase tracking-[0.24em] text-slate-500">מחובר בתור</p>
+            <p className="mt-2 text-sm font-semibold text-white">{user?.username || 'אורח'}</p>
+          </div>
         </div>
       </aside>
 
-      {/* אזור התוכן המרכזי */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        
-        {/* Header עליון - לפי הבקשה שלך */}
-       <header className="bg-white shadow-sm p-4 border-b border-gray-200">
-  <div className="flex justify-between items-center w-full">
-    
-    {/* צד ימין: שם מחובר וכפתור התנתקות */}
-    <div className="flex items-center gap-4">
-      <div className="flex flex-col items-start">
-        <span className="text-xs text-gray-500">מחובר כרגע:</span>
-        <span className="font-bold text-slate-800">{user?.username || 'אורח'}</span>
-      </div>
-      <button 
-        onClick={() => dispatch(logout())}
-        className="bg-red-50 text-red-600 px-4 py-1.5 rounded-lg border border-red-200 hover:bg-red-100 transition-colors text-sm font-bold flex items-center gap-2"
-      >
-        התנתקות 🔓
-      </button>
-    </div>
+        <header className="bg-white/95 border-b border-slate-200 backdrop-blur-xl px-8 py-4 shadow-sm">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-sm uppercase tracking-[0.24em] text-slate-500">לוח בקרה חכם</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-950">שליטה חכמה על המטבח שלך</h2>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="rounded-3xl bg-slate-100 px-4 py-3 text-right shadow-sm">
+                <p className="text-xs text-slate-500">שם משתמש</p>
+                <p className="mt-1 font-semibold text-slate-900">{user?.username || 'אורח'}</p>
+                {user?.role && (
+                  <p className="mt-2 text-xs font-medium text-slate-600 bg-slate-200 rounded-full px-2 py-1 inline-block">
+                    תפקיד: {user.role}
+                  </p>
+                )}
+              </div>
+              <button
+                onClick={() => dispatch(logout())}
+                className="inline-flex items-center gap-2 rounded-3xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+              >
+                <LogOut size={18} />
+                התנתק
+              </button>
+            </div>
+          </div>
+        </header>
 
-    {/* צד שמאל: כותרת העמוד - הזזנו לשמאל */}
-    <div className="text-2xl font-black text-slate-800 tracking-tight">
-     SMART FRIGE
-    </div>
-
-  </div>
-</header>
-        
-        {/* אזור התצוגה של הדפים */}
-        <section className="flex-1 overflow-y-auto p-8 bg-[#f8fafc]">
+        <section className="flex-1 overflow-y-auto p-8 bg-slate-100">
           {children}
         </section>
       </main>

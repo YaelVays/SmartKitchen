@@ -1,151 +1,290 @@
+// src/features/auth/Login.jsx
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import { loginSuccess } from './authSlice';
-import { Button, TextField, Paper, Typography, Box } from '@mui/material';
+import { Button, TextField, Paper, Typography, Box, CircularProgress } from '@mui/material';
+import ErrorModal from '../../components/ErrorModal';
+import SuccessModal from '../../components/SuccessModal';
 
 export default function Login({ onSwitchPage }) {
   const dispatch = useDispatch();
   const { register, handleSubmit, formState: { errors } } = useForm();
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  // תרגום שגיאות שרת לעברית מדויקת
+  const translateError = (msg) => {
+    if (!msg) return 'אירעה שגיאה לא ידועה. אנא נסה שוב.';
+    const lower = msg.toLowerCase();
+    if (lower.includes('unauthorized') || lower.includes('bad credentials') || lower.includes('invalid'))
+      return 'שם משתמש או סיסמה שגויים. אנא בדוק את הפרטים ונסה שוב.';
+    if (lower.includes('user not found') || lower.includes('not found'))
+      return 'משתמש לא נמצא במערכת.';
+    if (lower.includes('network') || lower.includes('failed to fetch'))
+      return 'לא ניתן להתחבר לשרת. בדוק את חיבור האינטרנט ונסה שוב.';
+    if (lower.includes('locked') || lower.includes('disabled'))
+      return 'חשבון זה נחסם. פנה למנהל המערכת.';
+    return msg;
+  };
 
   const onSubmit = async (data) => {
+    setErrorMsg(null);
+    setSubmitting(true);
 
     try {
-  
-      console.log("SENDING:", data);
-  
-      const response = await fetch("http://localhost:8080/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          userName: data.username,
-          password: data.password
-        })
+      const response = await fetch('http://localhost:8080/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userName: data.username, password: data.password }),
       });
-  
-      // נקרא את התשובה מהשרת
+
       const result = await response.text();
-  
-      console.log("SERVER RESPONSE:", result);
-  
+
       if (!response.ok) {
         throw new Error(result);
       }
-  
+
       // שמירת הטוקן
-      localStorage.setItem("token", result);
-  
-      dispatch(loginSuccess({
-        username: data.username
-      }));
-  
-      alert("התחברת בהצלחה");
-  
+      localStorage.setItem('token', result);
+
+      // פענוח ה-JWT לחילוץ התפקיד
+      const tokenPayload = JSON.parse(atob(result.split('.')[1]));
+      const role = tokenPayload.role;
+
+      dispatch(loginSuccess({ username: data.username, role }));
+
+      // הצגת הצלחה בחלון קופץ (ולא alert)
+      setShowSuccess(true);
+
     } catch (err) {
-  
-      console.error("LOGIN ERROR:", err);
-  
-      alert(err.message);
+      setErrorMsg(translateError(err.message));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <Box 
-      sx={{ 
-        minHeight: '100vh', 
-        width: '100%', 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center', 
+    <Box
+      sx={{
+        minHeight: '100vh',
+        width: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         backgroundColor: '#f7fffb',
-        px: 2 
-      }} 
+        px: 2,
+      }}
       dir="rtl"
-    > 
-      <Paper 
-        elevation={4} 
-        sx={{ 
-          width: '100%', 
-          maxWidth: '450px', 
-          p: 4, 
-          borderRadius: '2rem', 
+    >
+      <Paper
+        elevation={4}
+        sx={{
+          width: '100%',
+          maxWidth: '450px',
+          p: 4,
+          borderRadius: '2rem',
           borderTop: '10px solid #36D1F0',
-          backgroundColor: '#ffffff' 
+          backgroundColor: '#ffffff',
         }}
       >
         <Typography variant="h4" sx={{ fontWeight: 900, textAlign: 'center', mb: 1, color: '#36D1F0' }}>
           כניסה למקרר
         </Typography>
-        
-        <Typography variant="body2" sx={{ textAlign: 'center', mb: 4, color: '#36D1F0', fontWeight: 500 }}>
-          ברוך הבא! אנא הזדהה כדי להמשיך
+        <Typography variant="body2" sx={{ textAlign: 'center', color: '#64748b', mb: 3 }}>
+          הזן את פרטי ההתחברות שלך
         </Typography>
 
-        <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
           <TextField
-            label="שם משתמש"
-            variant="filled"
             fullWidth
-            {...register("username", { 
-                required: "חובה להזין שם משתמש",
-                minLength: { value: 1, message: "מינימום 3 תווים" } 
-            })}
+            label="שם משתמש"
+            margin="normal"
+            disabled={submitting}
+            {...register('username', { required: 'שם משתמש חובה' })}
             error={!!errors.username}
             helperText={errors.username?.message}
-            InputProps={{ disableUnderline: true, style: { borderRadius: '12px' } }}
           />
           <TextField
+            fullWidth
             label="סיסמה"
             type="password"
-            variant="filled"
-            fullWidth
-            {...register("password", {
-            required: "חובה להזין סיסמה"
-            })}
+            margin="normal"
+            disabled={submitting}
+            {...register('password', { required: 'סיסמה חובה' })}
             error={!!errors.password}
             helperText={errors.password?.message}
-            InputProps={{
-            disableUnderline: true,
-            style: { borderRadius: '12px' }}}
-        />
-
-          <Button 
+          />
+          <Button
             type="submit"
-            variant="contained" 
             fullWidth
-            sx={{ 
-              backgroundColor: '#52D487', 
-              '&:hover': { backgroundColor: '#42b370' },
-              borderRadius: '12px',
-              paddingY: '14px',
-              fontSize: '1.1rem',
-              fontWeight: 'bold',
-              boxShadow: '0 4px 14px 0 rgba(82, 212, 135, 0.39)',
-              textTransform: 'none'
+            variant="contained"
+            disabled={submitting}
+            sx={{
+              mt: 3,
+              borderRadius: '1rem',
+              py: 1.5,
+              fontWeight: 700,
+              backgroundColor: '#36D1F0',
+              '&:hover': { backgroundColor: '#1bb8d8' },
+              '&:disabled': { opacity: 0.7 },
             }}
+            startIcon={submitting ? <CircularProgress size={18} color="inherit" /> : null}
           >
-            התחברות למערכת
+            {submitting ? 'מתחבר...' : 'התחבר'}
           </Button>
-
-          <Box sx={{ mt: 2, textAlign: 'center' }}>
-            <Typography variant="body2" sx={{ color: '#475569' }}>
-              עוד לא נרשמת? {' '}
-              <span 
-                style={{ 
-                  color: '#36D1F0', 
-                  fontWeight: 'bold', 
-                  cursor: 'pointer',
-                  textDecoration: 'underline'
-                }}
-                onClick={onSwitchPage}
-              >
-                צור חשבון חדש
-              </span>
-            </Typography>
-          </Box>
-        </form>
+          <Button
+            fullWidth
+            variant="text"
+            sx={{ mt: 1, color: '#64748b' }}
+            onClick={onSwitchPage}
+            disabled={submitting}
+          >
+            אין לך חשבון? הרשם כאן
+          </Button>
+        </Box>
       </Paper>
+
+      {/* שגיאה בחלון קופץ */}
+      <ErrorModal
+        open={!!errorMsg}
+        message={errorMsg}
+        onClose={() => setErrorMsg(null)}
+        title="שגיאת התחברות"
+      />
+
+      {/* הצלחה בחלון קופץ */}
+      <SuccessModal
+        open={showSuccess}
+        message="התחברת בהצלחה! ברוך הבא."
+        onClose={() => setShowSuccess(false)}
+      />
     </Box>
   );
 }
+
+// import { useForm } from 'react-hook-form';
+// import { useDispatch } from 'react-redux';
+// import { loginSuccess } from './authSlice';
+// import { Button, TextField, Paper, Typography, Box } from '@mui/material';
+
+// export default function Login({ onSwitchPage }) {
+//   const dispatch = useDispatch();
+//   const { register, handleSubmit, formState: { errors } } = useForm();
+
+//   const onSubmit = async (data) => {
+//     try {
+//       console.log("SENDING:", data);
+
+//       const response = await fetch("http://localhost:8080/auth/login", {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json"
+//         },
+//         body: JSON.stringify({
+//           userName: data.username,
+//           password: data.password
+//         })
+//       });
+
+//       const result = await response.text();
+//       console.log("SERVER RESPONSE:", result);
+
+//       if (!response.ok) {
+//         throw new Error(result);
+//       }
+
+//       // שמירת הטוקן
+//       localStorage.setItem("token", result);
+
+//       // פענוח ה-JWT לחילוץ התפקיד (role)
+//       // מבנה JWT: header.payload.signature — הpayload מקודד ב-Base64
+//       const tokenPayload = JSON.parse(atob(result.split('.')[1]));
+//       const role = tokenPayload.role; // "ROLE_CHEF" או "ROLE_SHOPPER"
+
+//       console.log("DECODED ROLE:", role);
+
+//       dispatch(loginSuccess({
+//         username: data.username,
+//         role: role, // נשמר ב-Redux לשימוש בממשק המשתמש
+//       }));
+
+//       alert("התחברת בהצלחה");
+
+//     } catch (err) {
+//       console.error("LOGIN ERROR:", err);
+//       alert(err.message);
+//     }
+//   };
+
+//   return (
+//     <Box
+//       sx={{
+//         minHeight: '100vh',
+//         width: '100%',
+//         display: 'flex',
+//         alignItems: 'center',
+//         justifyContent: 'center',
+//         backgroundColor: '#f7fffb',
+//         px: 2
+//       }}
+//       dir="rtl"
+//     >
+//       <Paper
+//         elevation={4}
+//         sx={{
+//           width: '100%',
+//           maxWidth: '450px',
+//           p: 4,
+//           borderRadius: '2rem',
+//           borderTop: '10px solid #36D1F0',
+//           backgroundColor: '#ffffff'
+//         }}
+//       >
+//         <Typography variant="h4" sx={{ fontWeight: 900, textAlign: 'center', mb: 1, color: '#36D1F0' }}>
+//           כניסה למקרר
+//         </Typography>
+//         <Typography variant="body2" sx={{ textAlign: 'center', color: '#64748b', mb: 3 }}>
+//           הזן את פרטי ההתחברות שלך
+//         </Typography>
+
+//         <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+//           <TextField
+//             fullWidth
+//             label="שם משתמש"
+//             margin="normal"
+//             {...register('username', { required: 'שם משתמש חובה' })}
+//             error={!!errors.username}
+//             helperText={errors.username?.message}
+//           />
+//           <TextField
+//             fullWidth
+//             label="סיסמה"
+//             type="password"
+//             margin="normal"
+//             {...register('password', { required: 'סיסמה חובה' })}
+//             error={!!errors.password}
+//             helperText={errors.password?.message}
+//           />
+//           <Button
+//             type="submit"
+//             fullWidth
+//             variant="contained"
+//             sx={{ mt: 3, borderRadius: '1rem', py: 1.5, fontWeight: 700, backgroundColor: '#36D1F0' }}
+//           >
+//             התחבר
+//           </Button>
+//           <Button
+//             fullWidth
+//             variant="text"
+//             sx={{ mt: 1, color: '#64748b' }}
+//             onClick={onSwitchPage}
+//           >
+//             אין לך חשבון? הרשם כאן
+//           </Button>
+//         </Box>
+//       </Paper>
+//     </Box>
+//   );
+// }

@@ -1,7 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from '../features/auth/authSlice';
 // כאן נבצע ייבוא של ה-Slices הבאים שנבנה
-// import inventoryReducer from '../features/inventory/inventorySlice';
+import inventoryReducer from '../features/inventory/InventoryDashboard';
 
 export const store = configureStore({
   reducer: {
