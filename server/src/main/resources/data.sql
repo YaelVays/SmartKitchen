@@ -1,0 +1,3 @@
+-- Idempotent: widens recipe text columns of databases created before the AI recipes feature.
+ALTER TABLE RECIPE ALTER COLUMN INSTRUCTIONS SET DATA TYPE VARCHAR(8000);
+ALTER TABLE RECIPE ALTER COLUMN DESCRIPTION SET DATA TYPE VARCHAR(2000);
