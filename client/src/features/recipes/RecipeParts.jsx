@@ -2,7 +2,7 @@
 // רכיבי עזר משותפים לעמוד המתכונים: יחידות, שלבי הכנה, מד התאמה ותגיות מצרכים
 import { CheckCircle2, ShoppingCart, AlertTriangle } from 'lucide-react';
 
-export const UNIT_LABELS = {
+const UNIT_LABELS = {
   g: 'גרם',
   kg: 'ק"ג',
   ml: 'מ"ל',
@@ -13,12 +13,12 @@ export const UNIT_LABELS = {
   small: 'כמות קטנה',
 };
 
-export function unitLabel(unit) {
+function unitLabel(unit) {
   if (!unit) return '';
   return UNIT_LABELS[unit] || unit;
 }
 
-export function formatQty(value) {
+function formatQty(value) {
   if (value === null || value === undefined || value === '') return '';
   const n = Number(value);
   if (Number.isNaN(n)) return String(value);
@@ -26,7 +26,7 @@ export function formatQty(value) {
 }
 
 /** מפצל טקסט הוראות לשלבים נקיים (בלי המספור המקורי) */
-export function splitSteps(instructions) {
+function splitSteps(instructions) {
   if (!instructions) return [];
   let lines = String(instructions)
     .split(/\r?\n/)
@@ -43,7 +43,7 @@ export function splitSteps(instructions) {
     .filter((l) => l.length > 1 && !/^\d+$/.test(l));
 }
 
-export function matchTone(percentage) {
+function matchTone(percentage) {
   const p = Number(percentage) || 0;
   if (p >= 100) return { label: 'מוכן להכנה', color: '#16a34a', soft: '#dcfce7', bar: '#22c55e' };
   if (p >= 60) return { label: 'כמעט מוכן', color: '#0284c7', soft: '#e0f2fe', bar: '#36D1F0' };

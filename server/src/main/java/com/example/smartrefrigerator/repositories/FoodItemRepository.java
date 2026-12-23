@@ -45,21 +45,3 @@ public interface FoodItemRepository extends JpaRepository<FoodItem, Long> {
 
     List<FoodItem> findByTakenBy(User user);
 }
-//package com.example.smartrefrigerator.repositories;
-//
-//import com.example.smartrefrigerator.entities.Category;
-//import com.example.smartrefrigerator.entities.FoodItem;
-//import org.springframework.data.jpa.repository.JpaRepository;
-//import org.springframework.stereotype.Repository;
-//
-//import java.time.LocalDate;
-//import java.util.List;
-//import java.util.Optional;
-//
-//@Repository
-//public interface FoodItemRepository extends JpaRepository<FoodItem, Long> {
-//    Optional<FoodItem> findByName(String name);
-//    List<FoodItem> findFoodItemByCategory(Category category);
-//    List<FoodItem> findByExpiryDateBefore(LocalDate date);
-//
-//}
