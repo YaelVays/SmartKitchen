@@ -1,11 +1,20 @@
 # SmartKitchen
 
+[![CI](https://github.com/YaelVays/SmartKitchen/actions/workflows/ci.yml/badge.svg)](https://github.com/YaelVays/SmartKitchen/actions/workflows/ci.yml)
+
 מערכת לניהול מטבח חכם: מלאי מוצרים, רשימת קניות, מתכונים (כולל הצעות מתכונים בעזרת AI מקומי) וצוות מטבח.
 
 ## מבנה הפרויקט
 
-- `client/` - צד לקוח: React + Vite + Redux Toolkit + MUI + Tailwind
-- `server/` - צד שרת: Java Spring Boot + Spring Security (JWT) + H2
+- `client/` - צד לקוח: React + Vite + Redux Toolkit + MUI + Tailwind ([פירוט](client/README.md))
+- `server/` - צד שרת: Java 21, Spring Boot + Spring Security (JWT) + JPA + H2
+
+## עיקרי המערכת
+
+- **כמה מטבחים במערכת אחת** – כל מטבח רואה רק את המלאי, רשימת הקניות והצוות שלו. ההפרדה נאכפת בשרת בכל שליפה.
+- **הרשאות לפי תפקיד** – שף וקונה, עם הרשאות שונות לכל פעולה (Spring Security + JWT). סיסמאות נשמרות מוצפנות ב-BCrypt.
+- **סיווג מוצרים אוטומטי** – מילון מוצרים שקובע קטגוריה, מקום אחסון ותוקף, ולומד מכל סיווג חדש של הקונה.
+- **מתכונים עם AI** – התאמת מתכונים למלאי הקיים, וצ'אט מתכונים בעזרת מודל מקומי (Ollama).
 
 ## הרצה מקומית
 
@@ -15,6 +24,15 @@ cd server
 ./mvnw spring-boot:run
 ```
 השרת עולה בכתובת `http://localhost:8080`. מסד הנתונים (H2) נוצר אוטומטית בתיקייה `server/data/`.
+
+**מפתח JWT:** מגדירים את משתנה הסביבה `JWT_SECRET` (לפחות 32 תווים). אם הוא לא מוגדר, השרת יוצר מפתח אקראי בכל הפעלה. זה מספיק לפיתוח, אבל אחרי הפעלה מחדש צריך להתחבר שוב.
+
+**בדיקות:**
+```bash
+cd server
+./mvnw test
+```
+הבדיקות רצות מול מסד נתונים בזיכרון עם נתוני ההדגמה, ובודקות התחברות, הרשאות לפי תפקיד והפרדה בין מטבחים.
 
 להצעות מתכונים בעזרת AI יש להתקין [Ollama](https://ollama.com) ולהריץ:
 ```bash

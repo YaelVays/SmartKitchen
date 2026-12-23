@@ -1,16 +1,35 @@
-# React + Vite
+# SmartKitchen – Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+צד הלקוח של SmartKitchen: React 19 + Vite, ניהול מצב עם Redux Toolkit, טפסים עם React Hook Form ו-Yup, ועיצוב עם MUI ו-Tailwind.
 
-Currently, two official plugins are available:
+## הרצה
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```bash
+npm install
+npm run dev      # שרת פיתוח בכתובת http://localhost:5173
+npm run lint     # בדיקת קוד (ESLint)
+npm run build    # בנייה לייצור לתיקייה dist/
+```
 
-## React Compiler
+הלקוח פונה לשרת בכתובת `http://localhost:8080`, ולכן צריך להריץ קודם את השרת (ראו [README הראשי](../README.md)).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## מבנה התיקיות
 
-## Expanding the ESLint configuration
+```
+src/
+├── app/            store של Redux
+├── features/       מסכים לפי תחום
+│   ├── auth/           התחברות והרשמה (כולל בחירת מטבח)
+│   ├── inventory/      מלאי המטבח: צפייה, עריכה והחזרת מוצרים
+│   ├── shopping-list/  רשימת קניות וסיווג מוצרים שנרכשו
+│   ├── recipes/        מאגר מתכונים וצ'אט מתכונים עם AI (לשף בלבד)
+│   └── kitchen/        צוות המטבח
+├── hooks/          hooks לטעינת נתונים מהשרת
+├── services/       קריאות HTTP לשרת (עם טוקן JWT)
+├── components/     רכיבים משותפים (חלונות אישור, הודעות שגיאה והצלחה)
+└── layouts/        מבנה העמוד והתפריט
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## התחברות והרשאות
+
+אחרי התחברות הטוקן (JWT) נשמר ב-`localStorage` ונשלח בכותרת `Authorization` בכל בקשה. המסכים והפעולות מוצגים לפי התפקיד שבטוקן (שף או קונה), וההרשאות עצמן נאכפות בשרת.
